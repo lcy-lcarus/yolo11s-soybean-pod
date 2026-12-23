@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>菽图同归 · 方案A 暖陶田园</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 430px; height: 932px; overflow: hidden; }
+  body {
+    font-family: "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+    color: #292524;
+    background: #FFFBEB;
+  }
+  .screen {
+    width: 430px; height: 932px; position: relative; overflow: hidden;
+    display: flex; flex-direction: column; padding: 0 18px 14px;
+    background:
+      radial-gradient(420px 240px at 100% -40px, rgba(217,119,6,.14), transparent 70%),
+      radial-gradient(360px 260px at -40px 120px, rgba(5,150,105,.10), transparent 70%),
+      #FFFBEB;
+  }
+  .status {
+    height: 30px; display: flex; align-items: center; justify-content: space-between;
+    font-size: 12px; font-weight: 700; padding: 4px 4px 0; color: #44403C;
+  }
+  .status .ic { display: flex; gap: 5px; align-items: center; }
+  header { display: flex; align-items: center; gap: 12px; margin-top: 8px; }
+  .logo {
+    width: 46px; height: 46px; border-radius: 14px; background: #fff;
+    border: 1px solid #F1E7DE; padding: 4px; object-fit: contain;
+    box-shadow: 0 3px 10px rgba(154,52,18,.08);
+  }
+  .brand {
+    font-family: "Songti SC", "STSong", "SimSun", serif;
+    font-size: 25px; font-weight: 900; color: #7C2D12; letter-spacing: 1px; line-height: 1.1;
+  }
+  .sub { font-size: 11px; color: #8A7E75; margin-top: 3px; letter-spacing: .4px; }
+  .hicons { margin-left: auto; display: flex; gap: 8px; }
+  .iconbtn {
+    width: 36px; height: 36px; border-radius: 50%; background: #fff;
+    border: 1px solid #EFE4DA; display: flex; align-items: center; justify-content: center; color: #7C2D12;
+  }
+  .sec-label {
+    display: flex; align-items: center; gap: 8px; margin: 14px 2px 7px;
+    font-size: 11px; font-weight: 700; color: #A16207; letter-spacing: 1px;
+  }
+  .sec-label::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, #F0E2D4, transparent); }
+  .scenes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .scene {
+    border-radius: 16px; padding: 12px 13px 13px; background: #fff;
+    border: 1px solid #EFE4DA; position: relative;
+  }
+  .scene.on {
+    background: linear-gradient(160deg, #9A3412, #B45309);
+    border-color: #9A3412; color: #fff; box-shadow: 0 8px 18px rgba(154,52,18,.22);
+  }
+  .scene .top { display: flex; align-items: center; justify-content: space-between; }
+  .scene .nm { font-size: 15px; font-weight: 800; letter-spacing: .2px; }
+  .scene .thr {
+    font-family: Consolas, "Courier New", monospace; font-size: 10px; font-weight: 700;
+    padding: 2px 6px; border-radius: 999px; background: #F6EEE7; color: #9A3412;
+  }
+  .scene.on .thr { background: rgba(255,255,255,.2); color: #fff; }
+  .scene .hint { font-size: 10px; color: #9A8C82; margin-top: 5px; line-height: 1.35; }
+  .scene.on .hint { color: rgba(255,255,255,.86); }
+  .scene .chk {
+    position: absolute; top: 10px; right: 10px; width: 16px; height: 16px; display: none;
+  }
+  .scene.on .chk { display: block; }
+
+  .numcard {
+    margin-top: 13px; background: #fff; border: 1px solid #EFE4DA; border-radius: 16px;
+    padding: 11px 13px; display: flex; align-items: center; gap: 10px;
+  }
+  .numcard .ttl { font-size: 13px; font-weight: 800; color: #3F3A36; }
+  .numcard .desc { font-size: 10px; color: #A39A93; margin-top: 3px; }
+  .numfields { margin-left: auto; display: flex; align-items: center; gap: 6px; }
+  .field {
+    background: #FBF6F1; border: 1px solid #EFE0D4; border-radius: 10px;
+    padding: 6px 8px; display: flex; flex-direction: column; align-items: center; min-width: 52px;
+  }
+  .field .fl { font-size: 9px; color: #A39A93; letter-spacing: .5px; }
+  .field .fv {
+    font-family: Consolas, "Courier New", monospace; font-size: 15px; font-weight: 800; color: #7C2D12;
+    line-height: 1.2;
+  }
+  .dash { color: #D6C7BB; font-weight: 700; }
+
+  .pick {
+    margin-top: 13px; height: 52px; border-radius: 15px; background: #059669; color: #fff;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    font-size: 15px; font-weight: 800; letter-spacing: .5px;
+    box-shadow: 0 8px 16px rgba(5,150,105,.22);
+  }
+  .pick svg { flex: none; }
+
+  .card {
+    margin-top: 13px; background: #fff; border: 1px solid #F0E7DE; border-radius: 18px;
+    padding: 14px 15px 15px;
+  }
+  .card-head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .card-head .t { font-size: 14px; font-weight: 800; color: #332E2A; }
+  .pill {
+    font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 999px;
+    background: #E8F5EE; color: #047857;
+  }
+  .card-head .link { margin-left: auto; font-size: 11px; color: #A16207; font-weight: 600; }
+  .row { display: flex; align-items: center; gap: 10px; padding: 8px 0; }
+  .row + .row { border-top: 1px dashed #F2E8DF; }
+  .thumb {
+    width: 46px; height: 34px; border-radius: 8px; object-fit: cover; flex: none;
+    border: 1px solid #F0E4D9;
+  }
+  .row .no {
+    font-family: Consolas, "Courier New", monospace; font-size: 11px; font-weight: 800;
+    color: #9A3412; background: #FBF1E9; border-radius: 6px; padding: 3px 6px; flex: none;
+  }
+  .row .fn { font-size: 12px; color: #3B3531; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .row .st { margin-left: auto; font-size: 10.5px; color: #A39A93; flex: none; }
+  .startbtn {
+    margin-top: 10px; height: 44px; border-radius: 12px; background: #9A3412; color: #fff;
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+    font-size: 13px; font-weight: 700;
+  }
+  .hist-row { display: flex; align-items: center; gap: 10px; padding: 9px 0; }
+  .hist-row + .hist-row { border-top: 1px solid #F4ECE4; }
+  .dot { width: 30px; height: 30px; border-radius: 10px; background: #F8EEE4; display: flex; align-items: center; justify-content: center; flex: none; }
+  .hist-row .hl { font-size: 11.5px; color: #3B3531; font-weight: 700; }
+  .hist-row .hs { font-size: 10px; color: #A39A93; margin-top: 3px; }
+  .hist-row .hc { margin-left: auto; text-align: right; }
+  .hist-row .hc b { font-size: 14px; color: #7C2D12; font-weight: 800; }
+  .hist-row .hc span { display: block; font-size: 9.5px; color: #A39A93; margin-top: 1px; }
+  .note {
+    margin-top: auto; background: #fff; border: 1px solid #F0E7DE; border-radius: 15px;
+    padding: 10px 13px; display: flex; align-items: center; gap: 10px;
+  }
+  .note .ni {
+    width: 28px; height: 28px; border-radius: 50%; background: #FDF3E7; color: #A16207;
+    display: flex; align-items: center; justify-content: center; flex: none;
+  }
+  .note .nt { font-size: 12.5px; font-weight: 800; color: #3B3531; }
+  .note .ns { font-size: 10px; color: #A39A93; margin-top: 2px; }
+  .note .chev { margin-left: auto; color: #B9ADA2; }
+</style>
+</head>
+<body>
+<div class="screen">
+  <div class="status">
+    <span>9:41</span>
+    <div class="ic">
+      <span style="font-size:10px">5G</span>
+      <svg width="15" height="11" viewBox="0 0 15 11" fill="none"><path d="M1 3.6C4.7.4 10.3.4 14 3.6" stroke="#44403C" stroke-width="1.6" stroke-linecap="round"/><path d="M3.6 6.2c2.2-1.8 5.6-1.8 7.8 0" stroke="#44403C" stroke-width="1.6" stroke-linecap="round"/><circle cx="7.5" cy="9.2" r="1.2" fill="#44403C"/></svg>
+      <svg width="22" height="11" viewBox="0 0 22 11"><rect x=".7" y=".7" width="18" height="9.6" rx="2.4" stroke="#44403C" stroke-width="1.2" fill="none"/><rect x="2.5" y="2.5" width="12" height="6" rx="1.2" fill="#44403C"/><rect x="20" y="3.4" width="1.5" height="4.2" rx=".7" fill="#44403C"/></svg>
+    </div>
+  </div>
+
+  <header>
+    <img class="logo" src="logo.png" alt="菽图同归">
+    <div>
+      <div class="brand">菽图同归</div>
+      <div class="sub">离线 · 本地推理 · 单株豆枝计数</div>
+    </div>
+    <div class="hicons">
+      <div class="iconbtn">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M21 12.8A8.6 8.6 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+      </div>
+      <div class="iconbtn">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="3.1"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 1.56V21a2 2 0 1 1-4 0v-.1A1.7 1.7 0 0 0 8.9 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.56-1H3a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.56V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.56 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9c.24.62.84 1.04 1.5 1H21a2 2 0 1 1 0 4h-.1c-.66 0-1.26.42-1.5 1Z"/></svg>
+      </div>
+    </div>
+  </header>
+
+  <div class="sec-label">识别场景</div>
+  <div class="scenes">
+    <div class="scene on">
+      <svg class="chk" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="8" fill="rgba(255,255,255,.25)"/><path d="M4.6 8.2 7 10.6l4.4-4.6" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <div class="top"><span class="nm">密植 · 崇州</span><span class="thr">0.43</span></div>
+      <div class="hint">分支少、豆荚分布较均匀</div>
+    </div>
+    <div class="scene">
+      <div class="top"><span class="nm">稀植 · 仁寿</span><span class="thr">0.31</span></div>
+      <div class="hint">分支多、荚体互相叠压</div>
+    </div>
+  </div>
+
+  <div class="numcard">
+    <div>
+      <div class="ttl">编号设置</div>
+      <div class="desc">批量导入时按顺序编号</div>
+    </div>
+    <div class="numfields">
+      <div class="field"><span class="fl">前缀</span><span class="fv">CZ-</span></div>
+      <span class="dash">·</span>
+      <div class="field"><span class="fl">起始号</span><span class="fv">001</span></div>
+    </div>
+  </div>
+
+  <div class="pick">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9.5" r="1.6"/><path d="m21 15-4.5-4.5L8 19"/></svg>
+    选择图片（可多选）
+  </div>
+
+  <div class="card" style="margin-top:12px">
+    <div class="card-head">
+      <span class="t">本次任务预览</span><span class="pill">3 张</span><span class="link">清空</span>
+    </div>
+    <div class="row"><img class="thumb" src="thumbs/cz0.jpg"><span class="no">CZ-001</span><span class="fn">chongzhou__0.jpg</span><span class="st">待计数</span></div>
+    <div class="row"><img class="thumb" src="thumbs/cz1.jpg"><span class="no">CZ-002</span><span class="fn">chongzhou__1.jpg</span><span class="st">待计数</span></div>
+    <div class="row"><img class="thumb" src="thumbs/cz2.jpg"><span class="no">CZ-003</span><span class="fn">chongzhou__2.jpg</span><span class="st">待计数</span></div>
+    <div class="startbtn">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.2v13.6a1 1 0 0 0 1.54.84l10.3-6.8a1 1 0 0 0 0-1.68L9.54 4.36A1 1 0 0 0 8 5.2Z"/></svg>
+      开始计数（3 张）
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <span class="t">历史记录</span><span class="link">查看全部</span>
+    </div>
+    <div class="hist-row">
+      <div class="dot"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#A16207" stroke-width="1.8"><path d="M12 7v5l3.2 2"/><circle cx="12" cy="12" r="8.6"/></svg></div>
+      <div><div class="hl">稀植 · 仁寿</div><div class="hs">12-18 11:20 · 12 张 · 平均 62.2</div></div>
+      <div class="hc"><b>746 荚</b><span>查看详情 →</span></div>
+    </div>
+    <div class="hist-row">
+      <div class="dot"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#A16207" stroke-width="1.8"><path d="M12 7v5l3.2 2"/><circle cx="12" cy="12" r="8.6"/></svg></div>
+      <div><div class="hl">密植 · 崇州</div><div class="hs">12-17 16:40 · 8 张 · 平均 33.1</div></div>
+      <div class="hc"><b>265 荚</b><span>查看详情 →</span></div>
+    </div>
+    <div class="hist-row">
+      <div class="dot"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#A16207" stroke-width="1.8"><path d="M12 7v5l3.2 2"/><circle cx="12" cy="12" r="8.6"/></svg></div>
+      <div><div class="hl">稀植 · 仁寿</div><div class="hs">12-15 09:05 · 20 张 · 平均 62.2</div></div>
+      <div class="hc"><b>1244 荚</b><span>查看详情 →</span></div>
+    </div>
+  </div>
+
+  <div class="note">
+    <div class="ni"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="7.6" r=".8" fill="currentColor"/></svg></div>
+    <div><div class="nt">识别说明</div><div class="ns">模型、阈值与计数口径（点击展开详情）</div></div>
+    <div class="chev"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></div>
+  </div>
+</div>
+</body>
+</html>

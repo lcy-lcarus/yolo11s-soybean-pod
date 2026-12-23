@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>大豆荚标注工具</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="/annotate.css">
+</head>
+<body>
+
+<header id="top">
+  <div class="brand">🫘 大豆荚标注</div>
+  <div class="meta" id="meta">加载中…</div>
+  <div class="actions">
+    <button id="btnPrelabel" class="ghost" title="用模型重新预框当前图片 (W)">重新预框</button>
+    <button id="btnAll" class="ghost" title="对所有未标注图片批量预框">批量预框</button>
+    <button id="btnSave" class="primary" title="保存 (Ctrl+S)">保存</button>
+    <button id="btnExport" class="ghost" title="导出为训练集">导出数据集</button>
+  </div>
+</header>
+
+<main>
+  <aside id="left">
+    <div class="pad">
+      <input id="search" type="search" placeholder="搜索文件名…">
+      <label class="chk"><input type="checkbox" id="onlyUnlabeled"> 只看未标注</label>
+      <div id="progress" class="progress">—</div>
+    </div>
+    <div id="list" class="list"></div>
+  </aside>
+
+  <section id="center">
+    <div id="stage">
+      <canvas id="cv"></canvas>
+      <div id="hint" class="hint">加载中…</div>
+      <div id="jobbar" class="jobbar hidden">
+        <div class="bar"><i id="jobfill"></i></div>
+        <span id="jobtext"></span>
+        <button id="jobcancel" class="tiny">停止</button>
+      </div>
+    </div>
+    <div id="status">
+      <span id="stLeft">—</span>
+      <span id="stRight">—</span>
+    </div>
+  </section>
+
+  <aside id="right">
+    <div class="pad">
+      <div class="row">
+        <div class="k">当前图片</div>
+        <div class="v" id="imgName">—</div>
+      </div>
+      <div class="row2">
+        <div><div class="k">荚数</div><div class="v big" id="podCount">0</div></div>
+        <div><div class="k">来源</div><div class="v" id="boxSource">—</div></div>
+      </div>
+
+      <div class="sec">选中框</div>
+      <div id="selPanel" class="selpanel muted">未选中（点击框选中，或直接拖拽空白处画新框）</div>
+      <div id="selFields" class="grid4 hidden">
+        <label>x1<input id="fx1" type="number" step="1"></label>
+        <label>y1<input id="fy1" type="number" step="1"></label>
+        <label>x2<input id="fx2" type="number" step="1"></label>
+        <label>y2<input id="fy2" type="number" step="1"></label>
+      </div>
+      <div class="btnrow">
+        <button id="btnDel" class="ghost">删除选中 (Del)</button>
+        <button id="btnUndo" class="ghost">撤销</button>
+        <button id="btnRedo" class="ghost">重做</button>
+      </div>
+
+      <div class="sec">预标注</div>
+      <label class="slider">
+        置信度 <b id="confVal">0.25</b>
+        <input id="conf" type="range" min="0.05" max="0.90" step="0.05" value="0.25">
+      </label>
+      <div class="hint2">值越低框越多（漏标少、误标多），建议 0.15–0.25 再人工删误检。</div>
+
+      <div class="sec">快捷键</div>
+      <div class="keys">
+        <div><kbd>W</kbd> 重新预框</div>
+        <div><kbd>Ctrl</kbd>+<kbd>S</kbd> 保存</div>
+        <div><kbd>A</kbd>/<kbd>D</kbd> 上一张/下一张</div>
+        <div><kbd>Del</kbd> 删除选中框</div>
+        <div><kbd>Ctrl</kbd>+<kbd>Z</kbd> 撤销</div>
+        <div><kbd>F</kbd> 适应窗口</div>
+        <div><kbd>空格</kbd>+拖拽 平移</div>
+        <div>滚轮 缩放 · 拖拽空白 新建</div>
+      </div>
+    </div>
+  </aside>
+</main>
+
+<div id="modal" class="modal hidden">
+  <div class="sheet">
+    <h2>导出训练数据</h2>
+    <p class="muted2">把当前所有<b>已标注</b>的图片导出成 YOLO 训练集（images / labels / data.yaml），同时生成 COCO 格式 annotations.json，方便和原数据集合并。</p>
+    <label class="field">输出目录
+      <input id="exOut" type="text" spellcheck="false">
+    </label>
+    <div class="grid2">
+      <label class="field">验证集比例
+        <input id="exVal" type="number" min="0" max="0.5" step="0.05" value="0.15">
+      </label>
+      <label class="field chk"><input id="exLink" type="checkbox" checked> 用硬链接（省磁盘）</label>
+    </div>
+    <label class="field chk"><input id="exCoco" type="checkbox" checked> 同时生成 COCO annotations.json</label>
+    <div id="exResult" class="exresult hidden"></div>
+    <div class="modalActions">
+      <button id="exCancel" class="ghost">取消</button>
+      <button id="exRun" class="primary">开始导出</button>
+    </div>
+  </div>
+</div>
+
+<script src="/annotate.js"></script>
+</body>
+</html>

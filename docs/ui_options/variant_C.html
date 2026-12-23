@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>菽图同归 · 方案C 清田Bento</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 430px; height: 932px; overflow: hidden; }
+  body {
+    font-family: "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+    color: #102018; background: #F2F6F1;
+  }
+  .screen {
+    width: 430px; height: 932px; position: relative; overflow: hidden;
+    display: flex; flex-direction: column; padding: 0 16px 14px;
+    background:
+      radial-gradient(300px 220px at 100% -30px, rgba(101,163,13,.13), transparent 70%),
+      radial-gradient(260px 240px at -40px 30%, rgba(20,83,45,.07), transparent 70%),
+      #F2F6F1;
+  }
+  .status { height: 30px; display: flex; align-items: center; justify-content: space-between; font-size: 12px; font-weight: 700; padding: 4px 4px 0; color: #1F3A2C; }
+  .status .ic { display: flex; gap: 5px; align-items: center; }
+  header { display: flex; align-items: center; gap: 11px; margin-top: 8px; }
+  .logo {
+    width: 48px; height: 48px; border-radius: 14px; background: #fff; border: 1px solid #E0EAE1;
+    padding: 4px; object-fit: contain;
+  }
+  .brand { font-size: 26px; font-weight: 800; letter-spacing: 1px; color: #102018; line-height: 1.1; }
+  .sub { font-size: 10.5px; color: #64756B; margin-top: 3px; letter-spacing: .3px; }
+  .hicons { margin-left: auto; display: flex; gap: 8px; }
+  .iconbtn {
+    width: 35px; height: 35px; border-radius: 50%; background: #fff; border: 1px solid #DFE9E1;
+    display: flex; align-items: center; justify-content: center; color: #14532D;
+  }
+
+  .seg {
+    margin-top: 16px; background: #fff; border: 1px solid #E0EAE1; border-radius: 18px; padding: 5px;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 5px;
+  }
+  .seg .opt { border-radius: 14px; padding: 12px 12px; display: flex; flex-direction: column; gap: 3px; }
+  .seg .opt .nm { font-size: 13px; font-weight: 800; color: #3D4F45; }
+  .seg .opt .th { font-size: 9.5px; color: #8A9A90; font-family: Consolas, "Courier New", monospace; }
+  .seg .opt.on { background: #14532D; box-shadow: 0 6px 14px rgba(20,83,45,.22); }
+  .seg .opt.on .nm { color: #fff; }
+  .seg .opt.on .th { color: #B7E4C7; }
+
+  .numcard {
+    margin-top: 14px; background: #fff; border: 1px solid #E0EAE1; border-radius: 18px;
+    padding: 15px 15px; display: flex; align-items: center; gap: 10px;
+  }
+  .numcard .ttl { font-size: 13px; font-weight: 800; color: #102018; }
+  .numcard .desc { font-size: 9.5px; color: #7B8B81; margin-top: 2px; }
+  .numfields { margin-left: auto; display: flex; align-items: center; gap: 7px; }
+  .fld {
+    background: #F4F8F3; border: 1px solid #E2ECE4; border-radius: 10px;
+    padding: 5px 8px; display: flex; flex-direction: column; align-items: center; min-width: 50px;
+  }
+  .fld .fl { font-size: 8.5px; color: #8A9A90; letter-spacing: .5px; }
+  .fld .fv { font-family: Consolas, "Courier New", monospace; font-size: 14px; font-weight: 800; color: #14532D; line-height: 1.25; }
+  .stepper { display: flex; align-items: center; gap: 3px; background: #F4F8F3; border: 1px solid #E2ECE4; border-radius: 10px; padding: 3px 4px; }
+  .stepper .sbtn { width: 20px; height: 26px; border-radius: 7px; background: #fff; border: 1px solid #DCE8DE; color: #14532D; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 800; line-height: 1; }
+  .stepper .sv { font-family: Consolas, "Courier New", monospace; font-size: 14px; font-weight: 800; color: #14532D; min-width: 34px; text-align: center; }
+
+  .pick {
+    margin-top: 14px; height: 54px; border-radius: 17px; background: #14532D; color: #fff;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    font-size: 15px; font-weight: 800; letter-spacing: .5px;
+    box-shadow: 0 9px 18px rgba(20,83,45,.24);
+  }
+
+  .card {
+    margin-top: 14px; background: #fff; border: 1px solid #E2EBE3; border-radius: 20px;
+    padding: 14px 15px 15px;
+  }
+  .card-head { display: flex; align-items: center; gap: 8px; margin-bottom: 9px; }
+  .card-head .t { font-size: 13.5px; font-weight: 800; color: #102018; }
+  .pill { font-size: 9.5px; font-weight: 800; padding: 2px 7px; border-radius: 999px; background: #ECF5EC; color: #14532D; }
+  .card-head .link { margin-left: auto; font-size: 10.5px; color: #7B8B81; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .cell { position: relative; }
+  .cell img { width: 100%; height: 92px; object-fit: cover; border-radius: 12px; border: 1px solid #E4EDE5; display: block; }
+  .cell .tag {
+    position: absolute; left: 4px; top: 4px; font-family: Consolas, "Courier New", monospace;
+    font-size: 8.5px; font-weight: 800; color: #14532D; background: rgba(255,255,255,.93);
+    border-radius: 5px; padding: 1.5px 4px; letter-spacing: .2px;
+  }
+  .cell .fn { font-size: 9px; color: #5B6B62; margin-top: 3px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .startbtn {
+    margin-top: 12px; height: 44px; border-radius: 12px; background: #EFF6EF; border: 1px solid #DCEBDE;
+    color: #14532D; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 12.5px; font-weight: 800;
+  }
+  .hist-row { display: flex; align-items: center; gap: 10px; padding: 10px 0; }
+  .hist-row + .hist-row { border-top: 1px solid #EEF4EE; }
+  .date { width: 48px; flex: none; text-align: center; background: #F2F8F2; border-radius: 10px; padding: 5px 0; }
+  .date b { display: block; font-size: 13px; font-weight: 800; color: #14532D; line-height: 1.1; }
+  .date span { font-size: 8.5px; color: #7B8B81; font-family: Consolas, "Courier New", monospace; }
+  .hist-row .hl { font-size: 12px; font-weight: 700; color: #22352B; }
+  .hist-row .hs { font-size: 9.5px; color: #7B8B81; margin-top: 2px; }
+  .hist-row .hc { margin-left: auto; text-align: right; display: flex; align-items: baseline; gap: 3px; }
+  .hist-row .hc b { font-size: 18px; font-weight: 900; color: #14532D; font-family: Consolas, "Courier New", monospace; }
+  .hist-row .hc span { font-size: 9.5px; color: #5B6B62; font-weight: 700; }
+  .chev { color: #9AA9A0; margin-left: 4px; }
+  .note {
+    margin-top: auto; background: #fff; border: 1px solid #E2EBE3; border-radius: 16px;
+    padding: 10px 13px; display: flex; align-items: center; gap: 10px;
+  }
+  .note .ni {
+    width: 28px; height: 28px; border-radius: 50%; background: #EEF7DC; color: #4D7C0F;
+    display: flex; align-items: center; justify-content: center; flex: none;
+  }
+  .note .nt { font-size: 12.5px; font-weight: 800; color: #102018; }
+  .note .ns { font-size: 9.5px; color: #7B8B81; margin-top: 2px; }
+  .note .chev2 { margin-left: auto; color: #9AA9A0; }
+</style>
+</head>
+<body>
+<div class="screen">
+  <div class="status">
+    <span>9:41</span>
+    <div class="ic">
+      <span style="font-size:10px">5G</span>
+      <svg width="15" height="11" viewBox="0 0 15 11" fill="none"><path d="M1 3.6C4.7.4 10.3.4 14 3.6" stroke="#1F3A2C" stroke-width="1.6" stroke-linecap="round"/><path d="M3.6 6.2c2.2-1.8 5.6-1.8 7.8 0" stroke="#1F3A2C" stroke-width="1.6" stroke-linecap="round"/><circle cx="7.5" cy="9.2" r="1.2" fill="#1F3A2C"/></svg>
+      <svg width="22" height="11" viewBox="0 0 22 11"><rect x=".7" y=".7" width="18" height="9.6" rx="2.4" stroke="#1F3A2C" stroke-width="1.2" fill="none"/><rect x="2.5" y="2.5" width="12" height="6" rx="1.2" fill="#1F3A2C"/><rect x="20" y="3.4" width="1.5" height="4.2" rx=".7" fill="#1F3A2C"/></svg>
+    </div>
+  </div>
+
+  <header>
+    <img class="logo" src="logo.png" alt="菽图同归">
+    <div>
+      <div class="brand">菽图同归</div>
+      <div class="sub">离线识别 · 本地计数 · 单株豆枝</div>
+    </div>
+    <div class="hicons">
+      <div class="iconbtn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M21 12.8A8.6 8.6 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+      </div>
+      <div class="iconbtn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="3.1"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 1.56V21a2 2 0 1 1-4 0v-.1A1.7 1.7 0 0 0 8.9 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.56-1H3a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.56V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.56 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9c.24.62.84 1.04 1.5 1H21a2 2 0 1 1 0 4h-.1c-.66 0-1.26.42-1.5 1Z"/></svg>
+      </div>
+    </div>
+  </header>
+
+  <div class="seg">
+    <div class="opt on"><span class="nm">密植 · 崇州</span><span class="th">阈值 0.43 · 分支少</span></div>
+    <div class="opt"><span class="nm">稀植 · 仁寿</span><span class="th">阈值 0.31 · 分支多</span></div>
+  </div>
+
+  <div class="numcard">
+    <div>
+      <div class="ttl">批量编号</div>
+      <div class="desc">前缀 + 起始号 · 按导入顺序递增</div>
+    </div>
+    <div class="numfields">
+      <div class="fld"><span class="fl">前缀</span><span class="fv">CZ-</span></div>
+      <div class="stepper">
+        <div class="sbtn">−</div><div class="sv">001</div><div class="sbtn">+</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="pick">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9.5" r="1.6"/><path d="m21 15-4.5-4.5L8 19"/></svg>
+    选择图片（可多选）
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <span class="t">本次任务预览</span><span class="pill">3 张</span><span class="link">清空</span>
+    </div>
+    <div class="grid">
+      <div class="cell"><img src="thumbs/cz0.jpg"><span class="tag">CZ-001</span><div class="fn">chongzhou__0.jpg</div></div>
+      <div class="cell"><img src="thumbs/cz1.jpg"><span class="tag">CZ-002</span><div class="fn">chongzhou__1.jpg</div></div>
+      <div class="cell"><img src="thumbs/cz2.jpg"><span class="tag">CZ-003</span><div class="fn">chongzhou__2.jpg</div></div>
+    </div>
+    <div class="startbtn">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.2v13.6a1 1 0 0 0 1.54.84l10.3-6.8a1 1 0 0 0 0-1.68L9.54 4.36A1 1 0 0 0 8 5.2Z"/></svg>
+      开始计数 · 3 张
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <span class="t">历史记录</span><span class="link">全部记录</span>
+    </div>
+    <div class="hist-row">
+      <div class="date"><b>12-18</b><span>11:20</span></div>
+      <div><div class="hl">稀植 · 仁寿</div><div class="hs">12 张 · 平均 62.2 荚</div></div>
+      <div class="hc"><b>746</b><span>荚</span></div>
+      <div class="chev"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg></div>
+    </div>
+    <div class="hist-row">
+      <div class="date"><b>12-17</b><span>16:40</span></div>
+      <div><div class="hl">密植 · 崇州</div><div class="hs">8 张 · 平均 33.1 荚</div></div>
+      <div class="hc"><b>265</b><span>荚</span></div>
+      <div class="chev"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg></div>
+    </div>
+    <div class="hist-row">
+      <div class="date"><b>12-15</b><span>09:05</span></div>
+      <div><div class="hl">稀植 · 仁寿</div><div class="hs">20 张 · 平均 62.2 荚</div></div>
+      <div class="hc"><b>1244</b><span>荚</span></div>
+      <div class="chev"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg></div>
+    </div>
+  </div>
+
+  <div class="note">
+    <div class="ni"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="7.6" r=".8" fill="currentColor"/></svg></div>
+    <div><div class="nt">识别说明</div><div class="ns">模型 / 阈值 / 计数口径 · 点击展开</div></div>
+    <div class="chev2"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></div>
+  </div>
+</div>
+</body>
+</html>

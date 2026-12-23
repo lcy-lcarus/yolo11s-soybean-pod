@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>大豆荚计数 · YOLO11s 双场景模型</title>
+<meta name="description" content="大豆荚计数项目：YOLO11s 双场景模型、交互式训练复盘、标注工具与安卓 App。">
+<style>
+  :root{
+    --bg:#0B1220; --bg2:#0E1729; --card:#111A2E; --card2:#15213A;
+    --line:rgba(148,163,184,.16); --tx:#E8EEF8; --tx2:#A8B6CC; --tx3:#73839C;
+    --blue:#5B8CFF; --blue2:#1E40AF; --amber:#F0B429; --green:#5FD39A; --red:#E8756B;
+    --radius:18px; --max:1180px;
+    --sans:"Inter","Segoe UI","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+    --mono:"JetBrains Mono","SFMono-Regular",Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--tx);font-family:var(--sans);
+       line-height:1.65;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  body::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;
+    background:
+      radial-gradient(900px 520px at 78% -8%,rgba(91,140,255,.20),transparent 60%),
+      radial-gradient(700px 500px at -10% 25%,rgba(95,211,154,.10),transparent 55%),
+      linear-gradient(180deg,#0B1220 0%,#0C1424 55%,#0B1220 100%);}
+  body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.35;
+    background-image:linear-gradient(rgba(148,163,184,.06) 1px,transparent 1px),
+                     linear-gradient(90deg,rgba(148,163,184,.06) 1px,transparent 1px);
+    background-size:56px 56px;
+    -webkit-mask-image:radial-gradient(ellipse 85% 55% at 50% 0%,#000 25%,transparent 78%);
+            mask-image:radial-gradient(ellipse 85% 55% at 50% 0%,#000 25%,transparent 78%);}
+  a{color:inherit;text-decoration:none}
+  img{max-width:100%;display:block}
+  .wrap{max-width:var(--max);margin:0 auto;padding:0 24px}
+
+  /* ---------- header ---------- */
+  header{position:sticky;top:0;z-index:50;backdrop-filter:blur(14px);
+         background:rgba(11,18,32,.72);border-bottom:1px solid transparent;transition:.25s}
+  header.scrolled{border-bottom-color:var(--line);background:rgba(11,18,32,.9)}
+  .nav{display:flex;align-items:center;justify-content:space-between;height:68px}
+  .brand{display:flex;align-items:center;gap:11px;font-weight:700;letter-spacing:.02em}
+  .mark{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;
+        background:linear-gradient(140deg,var(--blue),#2E5BD8);color:#fff;font-size:15px;
+        box-shadow:0 6px 18px rgba(30,64,175,.4)}
+  .brand small{display:block;font-weight:500;color:var(--tx3);font-size:11px;letter-spacing:.09em}
+  .navlinks{display:flex;gap:5px;align-items:center}
+  .navlinks a{padding:9px 13px;border-radius:9px;font-size:14px;color:var(--tx2);transition:.18s}
+  .navlinks a:hover{color:#fff;background:rgba(148,163,184,.09)}
+  .navlinks .cta{color:#fff;background:var(--blue2);padding:9px 16px;font-weight:600}
+  .navlinks .cta:hover{background:#2E5BD8}
+
+  /* ---------- hero ---------- */
+  .hero{padding:86px 0 44px;display:grid;grid-template-columns:1.05fr .95fr;gap:54px;align-items:center}
+  .kicker{display:inline-flex;align-items:center;gap:9px;font-size:12px;font-weight:600;
+          letter-spacing:.13em;text-transform:uppercase;color:var(--green);
+          border:1px solid rgba(95,211,154,.28);background:rgba(95,211,154,.07);
+          padding:6px 12px;border-radius:999px;margin-bottom:22px}
+  .kicker i{width:6px;height:6px;border-radius:50%;background:var(--green);
+            box-shadow:0 0 0 4px rgba(95,211,154,.16)}
+  h1{font-size:clamp(34px,4.6vw,56px);line-height:1.14;letter-spacing:-.025em;margin:0 0 20px;font-weight:750}
+  h1 em{font-style:normal;color:var(--blue);position:relative;white-space:nowrap}
+  h1 em::after{content:"";position:absolute;left:0;right:0;bottom:4px;height:8px;border-radius:4px;
+               background:linear-gradient(90deg,rgba(91,140,255,.35),rgba(91,140,255,0));z-index:-1}
+  .lead{color:var(--tx2);font-size:17px;max-width:540px;margin:0 0 30px}
+  .lead b{color:var(--tx);font-weight:600}
+  .actions{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:28px}
+  .btn{display:inline-flex;align-items:center;gap:9px;padding:13px 20px;border-radius:12px;
+       font-size:15px;font-weight:600;border:1px solid var(--line);transition:.2s;min-height:48px}
+  .btn.primary{background:linear-gradient(135deg,#3E6FF5,#1E40AF);border-color:transparent;color:#fff;
+               box-shadow:0 12px 30px rgba(30,64,175,.35)}
+  .btn.primary:hover{transform:translateY(-2px);box-shadow:0 16px 36px rgba(30,64,175,.45)}
+  .btn.ghost{background:rgba(148,163,184,.06);color:var(--tx)}
+  .btn.ghost:hover{background:rgba(148,163,184,.12);border-color:rgba(148,163,184,.3)}
+  .btn svg{width:17px;height:17px;flex:none}
+  .hero-facts{display:flex;gap:24px;flex-wrap:wrap;color:var(--tx3);font-size:13px}
+  .hero-facts b{display:block;color:var(--tx);font-size:18px;font-weight:650;font-family:var(--mono)}
+
+  .hero-visual{position:relative}
+  .shot{border-radius:22px;overflow:hidden;border:1px solid rgba(148,163,184,.22);
+        box-shadow:0 30px 70px rgba(0,0,0,.5);background:#060b14;position:relative;aspect-ratio:4/3}
+  .shot img{width:100%;height:100%;object-fit:cover;filter:saturate(1.05) contrast(1.04)}
+  .shot::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 55%,rgba(6,11,20,.85))}
+  .chip{position:absolute;z-index:2;display:flex;align-items:center;gap:9px;
+        background:rgba(11,18,32,.86);border:1px solid rgba(148,163,184,.25);
+        padding:9px 13px;border-radius:12px;font-size:12.5px;backdrop-filter:blur(10px);
+        box-shadow:0 10px 24px rgba(0,0,0,.35)}
+  .chip b{font-weight:650;font-size:14px}
+  .chip.top{top:18px;left:18px}
+  .chip.bottom{bottom:18px;right:18px}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--green);flex:none}
+  .dot.amber{background:var(--amber)}
+  .float-badge{position:absolute;left:-18px;bottom:-22px;background:var(--card2);
+               border:1px solid var(--line);border-radius:14px;padding:13px 16px;
+               box-shadow:0 18px 40px rgba(0,0,0,.45);display:flex;gap:14px;align-items:center;
+               animation:float 6s ease-in-out infinite}
+  .float-badge .ring{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;
+        background:conic-gradient(var(--green) 0 96.7%,rgba(148,163,184,.15) 0);font-size:11px;
+        font-weight:700;color:var(--bg);position:relative}
+  .float-badge .ring::before{content:"";position:absolute;inset:4px;border-radius:50%;background:var(--card2)}
+  .float-badge .ring span{position:relative;color:var(--green);font-size:11px}
+  .float-badge small{display:block;color:var(--tx3);font-size:11.5px}
+  .float-badge strong{font-size:14px}
+  @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+
+  /* ---------- stat strip ---------- */
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:30px 0 10px}
+  .stat{background:linear-gradient(180deg,rgba(21,33,58,.75),rgba(17,26,46,.75));
+        border:1px solid var(--line);border-radius:var(--radius);padding:22px 22px 20px;position:relative;overflow:hidden}
+  .stat::before{content:"";position:absolute;left:0;top:0;width:100%;height:2px;
+        background:linear-gradient(90deg,var(--blue),transparent 70%);opacity:.8}
+  .stat .num{font-family:var(--mono);font-size:30px;font-weight:700;letter-spacing:-.03em;line-height:1.1}
+  .stat .num small{font-size:16px;color:var(--tx2);font-weight:500}
+  .stat .lbl{color:var(--tx3);font-size:12.5px;margin-top:7px;letter-spacing:.02em}
+  .stat .sub{color:var(--green);font-size:12px;margin-top:10px;font-family:var(--mono)}
+  .stat .sub.amber{color:var(--amber)}
+
+  /* ---------- sections ---------- */
+  section.block{padding:72px 0 10px}
+  .sec-head{display:flex;align-items:end;justify-content:space-between;gap:22px;margin-bottom:30px;flex-wrap:wrap}
+  .sec-kicker{font-family:var(--mono);font-size:12px;color:var(--blue);letter-spacing:.14em;text-transform:uppercase;margin-bottom:10px}
+  h2{font-size:clamp(25px,3vw,34px);letter-spacing:-.02em;margin:0 0 8px;font-weight:720;line-height:1.25}
+  .sec-head p{margin:0;color:var(--tx2);font-size:15px;max-width:640px}
+  .more{font-size:13.5px;color:var(--blue);white-space:nowrap;padding:8px 0}
+  .more:hover{text-decoration:underline}
+
+  /* scene cards */
+  .scenes{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  .scene{background:var(--card);border:1px solid var(--line);border-radius:22px;overflow:hidden;
+         transition:.25s;display:flex;flex-direction:column}
+  .scene:hover{transform:translateY(-4px);border-color:rgba(91,140,255,.4);box-shadow:0 22px 50px rgba(0,0,0,.35)}
+  .scene .pic{aspect-ratio:16/9;overflow:hidden;background:#060b14;position:relative}
+  .scene .pic img{width:100%;height:100%;object-fit:cover;transition:.5s}
+  .scene:hover .pic img{transform:scale(1.035)}
+  .scene .tag{position:absolute;top:14px;left:14px;background:rgba(11,18,32,.85);
+              border:1px solid rgba(148,163,184,.25);border-radius:999px;padding:5px 11px;font-size:12px}
+  .scene .body{padding:20px 22px 22px;display:flex;flex-direction:column;gap:14px;flex:1}
+  .scene h3{margin:0;font-size:19px;font-weight:680;display:flex;align-items:center;gap:9px}
+  .scene .en{color:var(--tx3);font-size:12.5px;font-family:var(--mono);font-weight:400}
+  .scene .desc{color:var(--tx2);font-size:13.5px;margin:0}
+  .mini-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .mini-stats div{background:rgba(148,163,184,.06);border-radius:10px;padding:9px 10px;text-align:center}
+  .mini-stats b{display:block;font-family:var(--mono);font-size:15px;font-weight:650}
+  .mini-stats span{display:block;font-size:10.5px;color:var(--tx3);margin-top:2px}
+  .scene .foot{display:flex;justify-content:space-between;align-items:center;margin-top:auto;gap:10px;flex-wrap:wrap}
+  .thr{font-size:12px;color:var(--amber);border:1px solid rgba(240,180,41,.28);
+       background:rgba(240,180,41,.07);padding:5px 10px;border-radius:999px;font-family:var(--mono)}
+  .wlink{font-size:12.5px;color:var(--tx2);border-bottom:1px dashed rgba(148,163,184,.35)}
+  .wlink:hover{color:#fff}
+
+  /* pipeline */
+  .pipe{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+  .step{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 18px 17px;transition:.2s}
+  .step:hover{border-color:rgba(148,163,184,.32);background:var(--card2)}
+  .step .n{font-family:var(--mono);font-size:11.5px;color:var(--blue);letter-spacing:.08em}
+  .step h4{margin:7px 0 7px;font-size:15px;font-weight:650}
+  .step p{margin:0;font-size:12.5px;color:var(--tx3);line-height:1.55}
+  .step code{font-family:var(--mono);font-size:11.5px;color:var(--tx2)}
+
+  /* resources */
+  .res{display:grid;grid-template-columns:1.3fr 1fr;gap:18px}
+  .res-card{background:linear-gradient(150deg,var(--card2),var(--card));border:1px solid var(--line);
+            border-radius:20px;padding:24px;display:flex;flex-direction:column;gap:12px;transition:.22s}
+  .res-card:hover{border-color:rgba(91,140,255,.38);transform:translateY(-2px)}
+  .res-card h3{margin:0;font-size:17.5px;font-weight:660;display:flex;align-items:center;gap:9px}
+  .res-card p{margin:0;color:var(--tx2);font-size:13.5px}
+  .res-links{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+  .pill{font-size:12.5px;padding:7px 12px;border-radius:9px;border:1px solid var(--line);
+        background:rgba(148,163,184,.05);color:var(--tx2);transition:.18s;display:inline-flex;align-items:center;gap:6px;min-height:36px}
+  .pill:hover{color:#fff;border-color:rgba(91,140,255,.5);background:rgba(91,140,255,.12)}
+  .res-list{display:flex;flex-direction:column;gap:10px}
+  .row{display:flex;align-items:center;justify-content:space-between;gap:14px;
+       padding:13px 15px;border-radius:13px;border:1px solid var(--line);background:rgba(17,26,46,.6);transition:.18s}
+  .row:hover{border-color:rgba(91,140,255,.4);background:rgba(91,140,255,.06)}
+  .row .t{font-size:13.5px;font-weight:550}
+  .row .s{font-size:11.5px;color:var(--tx3);margin-top:2px}
+  .row .arr{color:var(--tx3);font-size:16px;flex:none}
+  .row:hover .arr{color:var(--blue)}
+
+  /* chart section */
+  .charts{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  .chart{background:#fff;border-radius:16px;padding:10px;border:1px solid rgba(255,255,255,.1)}
+  .chart img{border-radius:10px;width:100%}
+  .chart-cap{margin-top:12px;color:var(--tx3);font-size:12px;display:flex;justify-content:space-between;gap:8px}
+
+  /* footer */
+  footer{margin-top:80px;border-top:1px solid var(--line);padding:34px 0 44px}
+  .foot{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:center}
+  .foot p{margin:0;color:var(--tx3);font-size:12.5px}
+  .foot a{color:var(--tx2);font-size:12.5px}
+  .foot a:hover{color:#fff}
+  .footlinks{display:flex;gap:18px;flex-wrap:wrap}
+
+  /* reveal */
+  .reveal{opacity:0;transform:translateY(18px);transition:opacity .65s ease,transform .65s ease}
+  .reveal.in{opacity:1;transform:none}
+
+  @media (max-width:980px){
+    .hero{grid-template-columns:1fr;gap:38px;padding-top:56px}
+    .stats{grid-template-columns:repeat(2,1fr)}
+    .scenes{grid-template-columns:1fr}
+    .pipe{grid-template-columns:repeat(2,1fr)}
+    .res{grid-template-columns:1fr}
+    .navlinks a:not(.cta){display:none}
+    .float-badge{left:8px;bottom:-20px}
+  }
+  @media (max-width:600px){
+    .wrap{padding:0 16px}
+    .stats{grid-template-columns:1fr 1fr;gap:10px}
+    .stat{padding:16px}
+    .stat .num{font-size:24px}
+    .pipe{grid-template-columns:1fr}
+    .mini-stats{grid-template-columns:repeat(2,1fr)}
+    .charts{grid-template-columns:1fr}
+    h1{letter-spacing:-.02em}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+    .reveal{opacity:1;transform:none}
+  }
+</style>
+</head>
+<body>
+
+<header id="top">
+  <div class="wrap nav">
+    <a class="brand" href="#top">
+      <span class="mark">豆</span>
+      <span>菽图同归<small>SOYBEAN POD COUNTING</small></span>
+    </a>
+    <nav class="navlinks" aria-label="主导航">
+      <a href="#results">结果</a>
+      <a href="#pipeline">工程链路</a>
+      <a href="#resources">展示与 App</a>
+      <a href="showcase_dual.html">交互复盘</a>
+      <a class="cta" href="https://github.com/lcy-lcarus/yolo11s-soybean-pod" target="_blank" rel="noreferrer">GitHub ↗</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <div class="hero">
+      <div>
+        <div class="kicker"><i></i>YOLO11s · Dual-scene · ONNX / Android</div>
+        <h1>让每一根豆枝，<br><em>都数得清。</em></h1>
+        <p class="lead">从 <b>1,448 张</b>田间豆枝照片出发，按产区独立训练两个 YOLO11s 模型，把检测、阈值校准、标注工具与安卓 App 串成一条可复现的工程链路。</p>
+        <div class="actions">
+          <a class="btn primary" href="showcase_dual.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 5v14l11-7z"/></svg>
+            打开交互式训练复盘
+          </a>
+          <a class="btn ghost" href="https://github.com/lcy-lcarus/yolo11s-soybean-pod/releases/latest" target="_blank" rel="noreferrer">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 21h14"/></svg>
+            下载 Android APK
+          </a>
+        </div>
+        <div class="hero-facts">
+          <div><b>2</b>独立场景模型</div>
+          <div><b>72,709</b>人工标注荚框</div>
+          <div><b>1.9 h</b>RTX 4060 双模型训练</div>
+        </div>
+      </div>
+
+      <div class="hero-visual">
+        <div class="shot">
+          <img src="assets/sample_xizhi_renshou_renshou___MG_0343.jpg" alt="稀植仁寿场景下的豆枝与检测框">
+          <div class="chip top"><span class="dot"></span> 稀植 · Renshou <b>IMG_0343</b></div>
+          <div class="chip bottom"><span class="dot amber"></span> 单图平均 <b>61 荚</b></div>
+        </div>
+        <div class="float-badge">
+          <div class="ring"><span>R²</span></div>
+          <div>
+            <small>稀植模型计数拟合度</small>
+            <strong>0.967 · MAE 3.93</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="stats reveal">
+      <div class="stat">
+        <div class="num">0.965<small> / 0.922</small></div>
+        <div class="lbl">密植 / 稀植 · test mAP50</div>
+        <div class="sub">检测精度，各自测试集</div>
+      </div>
+      <div class="stat">
+        <div class="num">2.05<small> / 3.93</small></div>
+        <div class="lbl">密植 / 稀植 · test MAE（个）</div>
+        <div class="sub">平均绝对计数误差</div>
+      </div>
+      <div class="stat">
+        <div class="num">0.43<small> / 0.31</small></div>
+        <div class="lbl">验证集选出的置信度阈值</div>
+        <div class="sub amber">阈值随场景一起切换</div>
+      </div>
+      <div class="stat">
+        <div class="num">80<small> / 10 / 10</small></div>
+        <div class="lbl">各产区独立切分比例</div>
+        <div class="sub">train / val / test · seed 42</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- results -->
+  <section class="block" id="results">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div>
+          <div class="sec-kicker">01 · Two scenes, two models</div>
+          <h2>两个产区，两套模型</h2>
+          <p>崇州（密植，分支少）与仁寿（稀植，分支多）单图荚数密度相差近一倍。各自训练、各自在验证集上选阈值，测试集只用于最终报告。</p>
+        </div>
+        <a class="more" href="https://github.com/lcy-lcarus/yolo11s-soybean-pod/blob/main/reports/compare_per_region.md" target="_blank" rel="noreferrer">查看完整对照报告 →</a>
+      </div>
+
+      <div class="scenes">
+        <article class="scene reveal">
+          <div class="pic">
+            <img src="assets/sample_mizhi_chongzhou_chongzhou__212.jpg" alt="密植崇州场景的检测结果示例" loading="lazy">
+            <span class="tag">密植 · 分支少</span>
+          </div>
+          <div class="body">
+            <h3>密植 · Chongzhou <span class="en">mizhi</span></h3>
+            <p class="desc">崇州产区，豆荚排列相对整齐、单枝分枝较少；默认适应 33 荚/张左右的密度。</p>
+            <div class="mini-stats">
+              <div><b>0.965</b><span>mAP50</span></div>
+              <div><b>0.927</b><span>R²</span></div>
+              <div><b>2.05</b><span>MAE</span></div>
+              <div><b>89.5%</b><span>≤5 荚</span></div>
+            </div>
+            <div class="foot">
+              <span class="thr">默认阈值 0.43</span>
+              <a class="wlink" href="https://github.com/lcy-lcarus/yolo11s-soybean-pod/blob/main/weights/pod11s_mizhi_chongzhou_1024_best.pt" target="_blank" rel="noreferrer">权重 .pt / .onnx</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="scene reveal">
+          <div class="pic">
+            <img src="assets/sample_xizhi_renshou_renshou___MG_0343.jpg" alt="稀植仁寿场景的检测结果示例" loading="lazy">
+            <span class="tag">稀植 · 分支多</span>
+          </div>
+          <div class="body">
+            <h3>稀植 · Renshou <span class="en">xizhi</span></h3>
+            <p class="desc">仁寿产区，豆枝分枝更多、单图荚数约 61；更低的阈值帮助找回密集小目标。</p>
+            <div class="mini-stats">
+              <div><b>0.922</b><span>mAP50</span></div>
+              <div><b>0.967</b><span>R²</span></div>
+              <div><b>3.93</b><span>MAE</span></div>
+              <div><b>75.0%</b><span>≤5 荚</span></div>
+            </div>
+            <div class="foot">
+              <span class="thr">默认阈值 0.31</span>
+              <a class="wlink" href="https://github.com/lcy-lcarus/yolo11s-soybean-pod/blob/main/weights/pod11s_xizhi_renshou_1024_best.pt" target="_blank" rel="noreferrer">权重 .pt / .onnx</a>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <div class="charts" style="margin-top:22px">
+        <div class="reveal">
+          <div class="chart"><img src="assets/scatter_mizhi_chongzhou.png" alt="密植模型测试集散点图" loading="lazy"></div>
+          <div class="chart-cap"><span>密植 · 测试集 57 张</span><span>R² 0.927 · MAE 2.05</span></div>
+        </div>
+        <div class="reveal">
+          <div class="chart"><img src="assets/scatter_xizhi_renshou.png" alt="稀植模型测试集散点图" loading="lazy"></div>
+          <div class="chart-cap"><span>稀植 · 测试集 88 张</span><span>R² 0.967 · MAE 3.93</span></div>
+        </div>
+      </div>
+      <p style="color:var(--tx3);font-size:12px;margin-top:14px">注：图中为各自测试集上的预测荚数 vs 真实荚数；完整评估指标、阈值敏感性表与 PR 曲线见 reports/ 目录。</p>
+    </div>
+  </section>
+
+  <!-- pipeline -->
+  <section class="block" id="pipeline">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div>
+          <div class="sec-kicker">02 · Reproducible pipeline</div>
+          <h2>从原始标注到能装进口袋的 App</h2>
+          <p>每一步都有对应脚本、日志与产物，数据与模型文件分层存放，仓库本身保持轻量。</p>
+        </div>
+        <a class="more" href="https://github.com/lcy-lcarus/yolo11s-soybean-pod/blob/main/README.md" target="_blank" rel="noreferrer">阅读 README →</a>
+      </div>
+      <div class="pipe">
+        <div class="step reveal"><div class="n">01 / DATA</div><h4>取数据与读标注</h4><p>下载 5.68 GiB 数据集，校验 1,448 张图与 72,709 个 COCO 框，换算为 YOLO 格式。</p></div>
+        <div class="step reveal"><div class="n">02 / SPLIT</div><h4>按产区 80/10/10</h4><p>崇州 456 / 57 / 57 张，仁寿 702 / 88 / 88 张；同产区按分辨率分层、seed 42。</p></div>
+        <div class="step reveal"><div class="n">03 / TRAIN</div><h4>独立训练 YOLO11s</h4><p><code>imgsz=1024</code>、<code>batch=8</code>、AdamW；密植跑满 100 轮，稀植 95 轮触发早停。</p></div>
+        <div class="step reveal"><div class="n">04 / CALIBRATE</div><h4>验证集选阈值</h4><p>在各产区验证集上按 MAE 最小选阈值，再冻结后报告测试集；避免跨场景漂移。</p></div>
+        <div class="step reveal"><div class="n">05 / DEPLOY</div><h4>导出 ONNX</h4><p>固定 1024×1024 输入、单类输出；桌面校验通过后内置到安卓 App。</p></div>
+        <div class="step reveal"><div class="n">06 / TOOL</div><h4>标注与微调闭环</h4><p>模型预框 + 人工校正的本地 Web 工具，导出 YOLO/COCO，可直接接续训练。</p></div>
+        <div class="step reveal"><div class="n">07 / STORY</div><h4>交互复盘与 PPT</h4><p>真实训练数据驱动的 8 阶段展示页，15 页原生图表 PPT，带演讲备注。</p></div>
+        <div class="step reveal"><div class="n">08 / APK</div><h4>菽图同归 App</h4><p>相册多选、框选叠加、CSV、场景切换、阈值手动调整与照片自动校准。</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- resources -->
+  <section class="block" id="resources">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div>
+          <div class="sec-kicker">03 · Explore &amp; run</div>
+          <h2>可交互的复盘，可直接用的工具</h2>
+          <p>不装环境也能先看模型怎么练成；要在本机批量计数或继续标注，按 README 三步即可运行。</p>
+        </div>
+      </div>
+
+      <div class="res">
+        <div class="res-card reveal">
+          <h3>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5B8CFF" stroke-width="2"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 21h8m-4-3v3"/></svg>
+            交互式训练复盘
+          </h3>
+          <p>8 个可操作阶段：下载模拟、COCO→YOLO 坐标换算、产区切分、双模型训练曲线、阈值扫描、真实测试集抽图、场景切换与迷你标注、文件清单。</p>
+          <div class="res-links">
+            <a class="pill" href="showcase_dual.html">打开双场景展示页 →</a>
+            <a class="pill" href="showcase.html">旧版单场景展示页</a>
+          </div>
+        </div>
+
+        <div class="res-card reveal">
+          <h3>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F0B429" stroke-width="2"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4"/></svg>
+            汇报 PPT
+          </h3>
+          <p>原生可编辑图表 + 每页演讲备注，深色主题与展示页一致。</p>
+          <div class="res-links">
+            <a class="pill" href="大豆荚计数模型_双场景训练过程.pptx" download>双场景版 · 15 页</a>
+            <a class="pill" href="大豆荚计数模型_训练过程.pptx" download>单场景版 · 16 页</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="res-list" style="margin-top:18px">
+        <a class="row reveal" href="https://github.com/lcy-lcarus/yolo11s-soybean-pod/releases/latest" target="_blank" rel="noreferrer">
+          <div><div class="t">安卓 App「菽图同归」v1.4</div><div class="s">Android 8.0+ · arm64-v8a · 约 113 MiB · 从 GitHub Releases 下载</div></div>
+          <span class="arr">↓</span>
+        </a>
+        <a class="row reveal" href="https://github.com/lcy-lcarus/yolo11s-soybean-pod/blob/main/reports/compare_per_region.md" target="_blank" rel="noreferrer">
+          <div><div class="t">双场景评估对照报告</div><div class="s">检测指标、计数指标、阈值敏感性、两协议对照</div></div>
+          <span class="arr">→</span>
+        </a>
+        <a class="row reveal" href="https://github.com/lcy-lcarus/yolo11s-soybean-pod/blob/main/android/README.md" target="_blank" rel="noreferrer">
+          <div><div class="t">安卓源码与构建说明</div><div class="s">Kotlin · Jetpack Compose · ONNX Runtime Android</div></div>
+          <span class="arr">→</span>
+        </a>
+        <a class="row reveal" href="https://github.com/lcy-lcarus/yolo11s-soybean-pod/blob/main/README.md#使用" target="_blank" rel="noreferrer">
+          <div><div class="t">桌面工具使用指南</div><div class="s">Gradio GUI · 命令行计数 · 标注工具 · 模型微调</div></div>
+          <span class="arr">→</span>
+        </a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <div>
+      <a class="brand" href="#top" style="margin-bottom:8px">
+        <span class="mark">豆</span>
+        <span>菽图同归<small>SOYBEAN POD COUNTING</small></span>
+      </a>
+      <p>YOLO11s 双场景大豆荚计数 · 代码 MIT，数据集 YOLOPOD（CC BY 4.0）</p>
+    </div>
+    <div class="footlinks">
+      <a href="https://github.com/lcy-lcarus/yolo11s-soybean-pod" target="_blank" rel="noreferrer">GitHub 仓库</a>
+      <a href="https://github.com/lcy-lcarus/yolo11s-soybean-pod/releases" target="_blank" rel="noreferrer">Releases</a>
+      <a href="showcase_dual.html">交互复盘</a>
+      <a href="https://huggingface.co/datasets/Project-AgML/YOLOPOD_Soyabean_Pod_Counting_Dataset" target="_blank" rel="noreferrer">数据集</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+  (function () {
+    var header = document.getElementById('top');
+    function onScroll() { header.classList.toggle('scrolled', window.scrollY > 8); }
+    window.addEventListener('scroll', onScroll, {passive: true});
+    onScroll();
+
+    var items = document.querySelectorAll('.reveal');
+    if ('IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) {
+          if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+        });
+      }, {threshold: 0.08, rootMargin: '0px 0px -30px 0px'});
+      items.forEach(function (el, i) { el.style.transitionDelay = (Math.min(i % 4, 3) * 55) + 'ms'; io.observe(el); });
+    } else {
+      items.forEach(function (el) { el.classList.add('in'); });
+    }
+  })();
+</script>
+</body>
+</html>

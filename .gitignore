@@ -1,0 +1,47 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.cache/
+.pytest_cache/
+
+# Large / generated data (download and regenerate with scripts/download.py + prepare.py)
+data/
+runs/
+photos/
+datasets/
+*.cache
+
+# Desktop tool scratch output
+_deck_assets/
+_deck_assets_dual/
+_deck_render/
+_deck_render2/
+runs_count/
+
+# Android build output & secrets
+android/PodCountApp/local.properties
+android/PodCountApp/keystore.properties
+android/PodCountApp/keystore/
+android/PodCountApp/.gradle/
+android/PodCountApp/.kotlin/
+android/PodCountApp/build/
+android/PodCountApp/app/build/
+android/PodCountApp/app/src/main/assets/models/
+android/PodCountApp/*.log
+android/PodCountApp/app/*.log
+*.jks
+*.keystore
+
+# Release binaries are published through GitHub Releases, not committed
+*.apk
+*.aab
+*.ap_
+*.dex
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp

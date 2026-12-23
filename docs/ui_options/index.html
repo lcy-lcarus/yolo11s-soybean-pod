@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>菽图同归 · UI 方案对比</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: #F3F4EF; color: #16241C; }
+  body { font-family: "Microsoft YaHei", "PingFang SC", system-ui, sans-serif; padding: 34px 40px 30px; }
+  .head { display: flex; align-items: flex-end; gap: 18px; margin-bottom: 22px; }
+  .head h1 { font-size: 30px; font-weight: 900; letter-spacing: 1px; color: #0F2A1C; }
+  .head .sub { font-size: 13px; color: #5F7268; padding-bottom: 4px; }
+  .head .tag { margin-left: auto; font-size: 12px; color: #5F7268; background: #fff; border: 1px solid #DFE7E0; border-radius: 999px; padding: 7px 14px; }
+  .cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 26px; }
+  .col { min-width: 0; background: #fff; border: 1px solid #E2E9E2; border-radius: 26px; padding: 16px 16px 18px; box-shadow: 0 14px 34px rgba(20,60,40,.08); }
+  .colhead { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+  .badge { width: 30px; height: 30px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 15px; color: #fff; }
+  .col.a .badge { background: #9A3412; }
+  .col.b .badge { background: #14532D; }
+  .col.c .badge { background: #2F6F3E; }
+  .colhead .name { font-size: 17px; font-weight: 800; color: #16241C; }
+  .colhead .style { font-size: 11px; color: #7B8B81; margin-top: 2px; }
+  .colhead .pick { margin-left: auto; font-size: 11px; color: #5F7268; border: 1px solid #E2E9E2; border-radius: 999px; padding: 4px 9px; }
+  .phonewrap { width: 100%; aspect-ratio: 430 / 932; border-radius: 26px; overflow: hidden; border: 1px solid #E1E8E1; background: #fff; box-shadow: inset 0 0 0 1px rgba(0,0,0,.02); position: relative; }
+  .phonewrap iframe { position: absolute; left: 0; top: 0; width: 430px; height: 932px; border: 0; transform-origin: top left; }
+  .desc { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+  .desc span { font-size: 11px; color: #43564B; background: #F3F7F3; border: 1px solid #E4EBE5; border-radius: 999px; padding: 4px 9px; }
+  .col.b .desc span { background: #F3F7F3; }
+  .foot { margin-top: 18px; font-size: 12px; color: #627469; text-align: center; line-height: 1.7; }
+</style>
+</head>
+<body>
+  <div class="head">
+    <h1>菽图同归 · 首页 UI 方案对比</h1>
+    <div class="sub">同一套功能，三种视觉方向 —— 挑一个喜欢的，后续按它实现并打包 APK</div>
+    <div class="tag">方案 A / B / C · 可回复字母选择</div>
+  </div>
+
+  <div class="cols">
+    <div class="col a">
+      <div class="colhead">
+        <div class="badge">A</div>
+        <div><div class="name">暖陶田园</div><div class="style">浅色 · 奶油底 + 赤陶主色 + 衬线标题</div></div>
+        <div class="pick">浅色</div>
+      </div>
+      <div class="phonewrap"><iframe src="variant_A.html" scrolling="no"></iframe></div>
+      <div class="desc"><span>奶油暖调</span><span>赤陶 #9A3412</span><span>绿色 CTA</span><span>衬线标题</span></div>
+    </div>
+
+    <div class="col b">
+      <div class="colhead">
+        <div class="badge">B</div>
+        <div><div class="name">幽林墨绿</div><div class="style">深色 · 墨绿底 + 玻璃卡片 + 荧光绿</div></div>
+        <div class="pick">深色</div>
+      </div>
+      <div class="phonewrap"><iframe src="variant_B.html" scrolling="no"></iframe></div>
+      <div class="desc"><span>墨绿暗色</span><span>玻璃质感</span><span>荧光绿 CTA</span><span>夜间护眼</span></div>
+    </div>
+
+    <div class="col c">
+      <div class="colhead">
+        <div class="badge">C</div>
+        <div><div class="name">清田 Bento</div><div class="style">浅色 · 清爽浅绿 + Bento 网格 + 大缩略图</div></div>
+        <div class="pick">浅色</div>
+      </div>
+      <div class="phonewrap"><iframe src="variant_C.html" scrolling="no"></iframe></div>
+      <div class="desc"><span>清爽浅绿</span><span>Bento 布局</span><span>大缩略图</span><span>分段场景条</span></div>
+    </div>
+  </div>
+
+  <div class="foot">三个方案都包含：场景切换 · 编号设置（前缀 + 起始号）· 本次任务预览 · 历史记录 · 底部可展开的「识别说明」<br>选定后，结果页、处理中页面与「识别说明」展开弹层也统一沿用该方案风格。</div>
+  <script>
+    (function () {
+      function fit() {
+        document.querySelectorAll('.phonewrap').forEach(function (w) {
+          var s = w.clientWidth / 430;
+          w.querySelector('iframe').style.transform = 'scale(' + s + ')';
+        });
+      }
+      window.addEventListener('resize', fit);
+      fit();
+    })();
+  </script>
+</body>
+</html>

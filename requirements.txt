@@ -1,0 +1,25 @@
+# Core dependencies for training, evaluation and the desktop tools.
+#
+# Install PyTorch first (choose ONE):
+#   CUDA 12.6 (used in this project):
+#     pip install torch==2.9.1 torchvision --index-url https://download.pytorch.org/whl/cu126
+#   CPU only:
+#     pip install torch==2.9.1 torchvision
+#
+# Then:  pip install -r requirements.txt
+ultralytics==8.4.99
+opencv-python
+matplotlib
+pandas
+pyyaml
+tqdm
+gradio>=4.0
+pillow
+numpy
+
+# Optional: export / desktop verification of the ONNX models
+onnx>=1.16
+onnxruntime>=1.18
+
+# Optional: rebuild the presentation decks (scripts/build_deck*.py)
+python-pptx>=1.0
